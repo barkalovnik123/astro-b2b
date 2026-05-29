@@ -1,0 +1,62 @@
+---
+import LangSwitcher from '../components/langSwitcher.astro';
+import { LOCALES, type Locale } from '../lib/i18n';
+
+import Header from '../components/header.astro';
+
+const { lang = 'ru' } = Astro.params;
+const pathname = Astro.url.pathname;
+const siteUrl = import.meta.env.SITE || 'https://sitex3d.ru';
+
+export interface Props {
+  title: string;
+  description: string;
+  schema?: object;
+}
+
+const { title, description, schema } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    
+    <!-- Canonical -->
+    <link rel="canonical" href={`${siteUrl}${pathname}`} />
+    
+    <!-- Hreflang для всех языков -->
+    {LOCALES.map((locale) => (
+      <link
+        rel="alternate"
+        hreflang={locale}
+        href={`${siteUrl}${pathname.replace(/^\/(ru|en)(\/|$)/, `/${locale}$2`)}`}
+      />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${siteUrl}${pathname.replace(/^\/(ru|en)(\/|$)/, '/ru$2')}`} />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content={lang === 'ru' ? 'ru_RU' : 'en_US'} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={`${siteUrl}${pathname}`} />
+
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex flex-col">
+    <Header></Header>
+
+    <main class="flex-1 container mx-auto px-4 py-8">
+    <slot />  
+    </main>
+
+    <footer class="bg-gray-900 text-gray-300 py-8 mt-12">
+      <div class="container mx-auto px-4 text-center">
+        <p>© {new Date().getFullYear()} САЙТЕКС. Все права защищены.</p>
+      </div>
+    </footer>
+  </body>
+</html>

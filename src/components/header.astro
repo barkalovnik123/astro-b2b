@@ -1,0 +1,52 @@
+---
+
+import { getPocketBase, type Translation } from '../lib/pocketbase';
+import NavLink from '../widgets/navLink.astro';
+import LangSwitcher from './langSwitcher.astro';
+
+const pb = getPocketBase();
+
+const translations = await pb.collection('translations').getFullList<Translation>({});
+
+const name = translations.filter(e => e.key == "name")[0],
+      products_nav = translations.filter(e => e.key == "products_nav")[0],
+      calculator_nav = translations.filter(e => e.key == "calculator_nav")[0],
+      about_nav = translations.filter(e => e.key == "about_nav")[0],
+      contacts_nav = translations.filter(e => e.key == "contacts_nav")[0]
+
+let lang = "ru";
+
+---
+<>
+<header class="sticky flex shadow-2xs pb-3.5">
+    <h1 class="pl-3.5 pr-3.5 pt-2">{lang == "ru" ? name.ru : name.en}</h1>
+    <div id="lang" class="pl-3.5 pr-3.5 pt-2">
+        <a>{lang}</a>
+    </div>
+    <LangSwitcher></LangSwitcher>
+    <div id="menu-open" class="pl-5 pr-5 pt-2 ml-auto">
+        <p>...</p>
+    </div>
+    <nav id="menu" class="flex flex-col fixed h-full w-full
+    md:w-1/3 bg-gray-400 transition-all left-full">
+        <button id="menu-close" class="w-14 h-14 self-end">X</button>
+        <NavLink href="" text={lang == "ru" ? products_nav.ru : products_nav.en}/>
+        <NavLink href="" text={lang == "ru" ? calculator_nav.ru : calculator_nav.en}/>
+        <NavLink href="" text={lang == "ru" ? about_nav.ru : about_nav.en}/>
+        <NavLink href="" text={lang == "ru" ? contacts_nav.ru : contacts_nav.en}/>
+    </nav>
+</header>
+<script is:inline>
+    document.getElementById('menu-close').addEventListener('click', () => {
+        const menu = document.getElementById('menu');
+        menu.style.left = "100%";
+    })
+    document.getElementById('menu-open').addEventListener('click', () => {
+        const menu = document.getElementById('menu');
+        menu.style.left = "0";
+    })
+    document.getElementById('lang').addEventListener('click', () => {
+        
+    })
+</script>
+</>
