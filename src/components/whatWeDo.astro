@@ -1,0 +1,23 @@
+---
+import { getPocketBase, getImageUrl, type Pic, type Translation } from "../lib/pocketbase";
+import { type Locale } from "../lib/i18n.ts";
+
+const pb = getPocketBase();
+
+interface Props {
+    lang: Locale;
+}
+
+const {lang} = Astro.props;
+
+const texts = await pb.collection("translations").getFullList<Translation>({namespace: "whatwedo"});
+const h2 = texts.filter(e => e.key == "whatwedo_h2")[0];
+const list = texts.filter(e => e.key == "whatwedo_list")[0][lang].split("\\");
+---
+
+<section class="p-5 flex flex-col justify-center items-center h-auto">
+    <article><h2 class="p-5">{h2[lang]}</h2>
+    <ul class="list-disc list-inside pl-6">
+        {list.map(e => <li>{e}</li>)}
+    </ul></article>
+</section>

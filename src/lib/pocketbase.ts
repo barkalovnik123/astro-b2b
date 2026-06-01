@@ -45,3 +45,28 @@ export type Translation = {
     created: string,
     updated: string
 }
+
+export type Pic = {
+  id: string,
+  key: string,
+  file: string,
+  namespace?: string
+}
+
+// Хелпер для получения URL файла
+export function getImageUrl(
+  collectionId: string,
+  recordId: string,
+  filename: string,
+  thumb?: string // опционально: '100x100', '300x300', etc.
+) {
+  const baseUrl = import.meta.env.POCKETBASE_URL || 'http://127.0.0.1:8090';
+  
+  let url = `${baseUrl}/api/files/${collectionId}/${recordId}/${filename}`;
+  
+  if (thumb) {
+    url += `?thumb=${thumb}`;
+  }
+  
+  return url;
+}

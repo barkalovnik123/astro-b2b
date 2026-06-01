@@ -1,0 +1,51 @@
+---
+interface Props {
+    length: number;
+}
+const { length } = Astro.props;
+---
+
+<!-- Передаём length через data-атрибут -->
+<div 
+  id="outter-carousel" 
+  class="overflow-hidden relative h-[50vh]" 
+  data-length={length}
+>
+    <div id="inner-carousel" class="flex h-full">
+        <slot />
+    </div>
+</div>
+
+<script is:inline>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('outter-carousel');
+    if (!container) return;
+
+    // Безопасно получаем length из DOM
+    const length = parseInt(container.dataset.length) || 0;
+    if (length <= 1) return;
+
+    let currentScroll = 0;
+    const scrollStep = 1; // px за тик
+    const intervalMs = 30; // ~33 FPS (оптимально для глаза)
+
+    function getMaxScroll() {
+      // Динамически вычисляем реальную ширину прокрутки
+      return container.scrollWidth - container.clientWidth;
+    }
+
+    setInterval(() => {
+      const maxScroll = getMaxScroll();
+      if (maxScroll <= 0) return;
+
+      currentScroll += scrollStep;
+      
+      // Плавный возврат в начало при достижении конца
+      if (currentScroll >= maxScroll) {
+        currentScroll = 0;
+      }
+      
+      container.scrollLeft = currentScroll;
+    }, intervalMs);
+  });
+</script>

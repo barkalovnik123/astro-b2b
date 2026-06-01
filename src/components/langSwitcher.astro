@@ -1,24 +1,31 @@
 ---
 import { LOCALES, type Locale } from '../lib/i18n';
 
-const { lang = 'ru' } = Astro.params;
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
 const pathname = Astro.url.pathname;
 
 // Безопасная замена префикса языка в URL
 function getLangUrl(targetLang: string) {
   return pathname.replace(/^\/(ru|en)(\/|$)/, `/${targetLang}$2`);
 }
+
+const iLOCALES = LOCALES.filter(e => e != lang)
+console.log(iLOCALES)
 ---
 
-<nav class="flex items-center gap-1">
-  {LOCALES.map((locale) => {
+<nav class="pl-3.5 pt-2">
+  {iLOCALES.map((locale) => {
     const isActive = locale === lang;
     const url = getLangUrl(locale);
     
     return (
       <a
         href={url}
-        class={`px-3 py-1.5 rounded-md text-sm font-medium transition ${
+        class={`rounded-md text-sm font-medium transition ${
           isActive 
             ? 'bg-brand-100 text-brand-700 pointer-events-none' 
             : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'

@@ -1,0 +1,18 @@
+---
+import type { Locale } from '../lib/i18n'
+import { getPocketBase, type Translation } from '../lib/pocketbase';
+
+const pb = getPocketBase();
+
+interface Props {
+    lang: Locale;
+}
+
+const translations = await pb.collection('translations').getFullList<Translation>({});
+
+const footer_note = "Сайтекс";
+---
+
+<footer class="bg-gray-900 text-gray-50 flex flex-col justify-center items-center h-32">
+    <p class="w-fit">{new Date().getFullYear()} (С) {footer_note}</p>
+</footer>

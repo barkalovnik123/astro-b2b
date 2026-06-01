@@ -1,0 +1,47 @@
+---
+import Carousel from "./carousel.astro";
+import { getPocketBase, getImageUrl, type Pic, type Translation } from "../lib/pocketbase";
+import { type Locale } from "../lib/i18n.ts";
+
+const pb = getPocketBase();
+
+interface Props {
+    lang: Locale;
+}
+const { lang } = Astro.props;
+
+const imgColl = pb.collection("pics");
+const id = imgColl.collectionIdOrName;
+let images = await imgColl.getFullList<Pic>({});
+images = images.filter(e => e.namespace === "hero");
+const firstImg = images.at(0);
+
+let titles = await pb.collection("translations").getFullList<Translation>({});
+const title = titles.find(e => e.key === "hero_title");
+---
+
+<section class="relative w-full">
+    <!-- Заголовок с подложкой для читаемости -->
+    <h2 class="absolute top-1/2 left-0 z-1 w-full -translate-y-1/2 text-center text-5xl md:text-6xl font-bold px-5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+        {lang === "ru" ? title?.ru : title?.en}
+    </h2>
+
+    <Carousel length={images.length}> 
+        {images.map(img => (
+            <img 
+                src={getImageUrl(id, img.id, img.file)} 
+                alt="" 
+                class="w-screen h-[50vh] shrink-0 object-cover"
+            />
+        ))}
+        
+        <!-- Дубликат первого слайда для плавного цикла (обязательно с теми же классами!) -->
+        {firstImg && (
+            <img 
+                src={getImageUrl(id, firstImg.id, firstImg.file)} 
+                alt="" 
+                class="w-screen h-[50vh] shrink-0 object-bottom"
+            />
+        )}
+    </Carousel>
+</section>

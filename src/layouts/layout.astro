@@ -1,20 +1,20 @@
 ---
-import LangSwitcher from '../components/langSwitcher.astro';
 import { LOCALES, type Locale } from '../lib/i18n';
 
 import Header from '../components/header.astro';
+import Footer from "../components/footer.astro";
 
-const { lang = 'ru' } = Astro.params;
 const pathname = Astro.url.pathname;
 const siteUrl = import.meta.env.SITE || 'https://sitex3d.ru';
 
 export interface Props {
   title: string;
   description: string;
+  lang: Locale;
   schema?: object;
 }
 
-const { title, description, schema } = Astro.props;
+const { title, description, schema, lang } = Astro.props;
 ---
 
 <!doctype html>
@@ -46,17 +46,13 @@ const { title, description, schema } = Astro.props;
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
   </head>
-  <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex flex-col">
-    <Header></Header>
+  <body class="bg-gray-50 text-gray-900 antialiased min-h-screen flex flex-col overflow-x-hidden">
+    <Header lang={lang}></Header>
 
-    <main class="flex-1 container mx-auto px-4 py-8">
-    <slot />  
+    <main class="flex-1">
+      <slot />  
     </main>
 
-    <footer class="bg-gray-900 text-gray-300 py-8 mt-12">
-      <div class="container mx-auto px-4 text-center">
-        <p>© {new Date().getFullYear()} САЙТЕКС. Все права защищены.</p>
-      </div>
-    </footer>
+    <Footer lang={lang}></Footer>
   </body>
 </html>
