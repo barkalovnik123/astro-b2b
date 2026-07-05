@@ -1,19 +1,20 @@
-// @ts-check
 import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 
-// https://astro.build/config
 export default defineConfig({
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    server: {
+      allowedHosts: ['settle-crawling-pastel.ngrok-free.dev'],
+    }
   },
-  site: 'http://localhost:4321', // Обязательно для абсолютных hreflang и sitemap
+  site: 'http://localhost:4321',
   i18n: {
     defaultLocale: 'ru',
     locales: ['ru', 'en'],
     routing: {
-      prefixDefaultLocale: true, // Все языки получат префикс: /ru/ и /en/
+      prefixDefaultLocale: true,
     },
-  },
+  }
 });

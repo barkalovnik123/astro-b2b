@@ -1,0 +1,392 @@
+
+<div>
+    <div id="calculator">
+        <output id="display">
+            <p><span id="display-text"></span></p>
+        </output>
+        <div id="calc_buttons">
+        </div>
+    </div>
+</div>
+
+<script is:inline>
+    let calc_btn_functions = [
+    ["√", "x^y", "(", ")", "π", "sin"],
+    ["ln", "7", "8", "9", "/", "cos"],
+    ["lg", "6", "5", "4", "*", "tg"],
+    ["e", "3", "2", "1", "-", "ctg"],
+    ["C", "CE", "0", ".", "+", "="]
+]
+let rows_amount = calc_btn_functions.length;
+let column_amount = calc_btn_functions[0].length;
+/* *******создаём матрицу кнопок******* */
+//вид
+for (let x = 0; x < rows_amount; x++) { //создаём их с текстом 
+    document.getElementById('calc_buttons').innerHTML += `<div id='line-${x}'></div>`;
+    for (let y = 0; y < column_amount; y++) {
+        document.getElementById(`line-${x}`).innerHTML += `<button id='line-${x}-column-${y}'>${calc_btn_functions[x][y]}</button>`;
+    }
+}
+//каждой прописываем онклик
+for (let x = 0; x < rows_amount; x++) {
+    for (let y = 0; y < column_amount; y++) {
+        document.getElementById(`line-${x}-column-${y}`).onclick = function() {
+            perform(calc_btn_functions[x][y]);
+        }
+    }
+}
+/************стиль************/
+//подгоняем дисплэй под колличесвто кнопок
+document.getElementById('display').style.width = `calc(var(--button-height) * ${column_amount})`;
+document.getElementById('calculator').style.width = `calc(var(--button-height) * ${column_amount+0.5})`;
+//каждой кнопочке по разделу устанавливаем цвет
+let types = ["0123456789.", "+-/*=", "sin cos tg ctg π", "()", "x^y√", "lg ln e", "CE"];
+let btn_classes = ["digits", "operators", "trigonometry", "brackets", "middle-school", "logs", "clearer"];
+for (let x = 0; x < rows_amount; x++) {
+    let btn = null;
+    for (let y = 0; y < column_amount; y++) {
+        let btn_text = document.getElementById(`line-${x}-column-${y}`).innerHTML;
+        for (let i = 0; i < types.length; i++) {
+            if (types[i].includes(btn_text)) {
+                document.getElementById(`line-${x}-column-${y}`).classList.add(btn_classes[i]);
+                break;
+            }
+        }
+    }
+}
+/***********логика************/
+function perform(what_to_do) {
+    let place_to_write = document.getElementById("display-text");
+    let thing = `${what_to_do}`;
+    let empty_space = ""; //значение по умолчанию
+
+    //синусы-косинусы-тангенсы-котангенсы
+    let to_rad = Math.PI/180;
+    let sin = (deg) => Math.sin(deg*to_rad);
+    let cos = (deg) => Math.cos(deg*to_rad);
+    let tg = (deg) => Math.tan(deg*to_rad);
+    let ctg = (deg) => 1/Math.tan(deg*to_rad);   
+    let lg = (num) => Math.log10(num);
+    let ln = (num) => Math.log1p(num);
+    //функция заменяющая константы и радикал (юникод) на свойства и методы Math
+    function get_rid_of_letters(exp) {
+        let to_return = exp;
+        to_return = to_return.replace(/√/gu, "Math.sqrt"); // замена всех юникодовских корней
+        to_return = to_return.replace(/π/gu, "Math.PI");
+        to_return = to_return.replace(/e/gu, "Math.E");
+        while (to_return.includes("^")) {to_return=to_return.replace("^", "**")};
+        return to_return;
+    }
+
+    if ("00123456789.()πe".includes(thing)) {
+        console.log("number or dot");
+        place_to_write.innerHTML += thing;
+    } else if ("+-/*".includes(thing)) { //если оператор
+        if ("+-/*".includes(place_to_write.innerHTML[place_to_write.innerHTML.length-1])) { //если перед ним стоит оператор
+            console.log("already an operator");
+            place_to_write.innerHTML = place_to_write.innerHTML.slice(0, place_to_write.innerHTML.length-1) //меняем его
+            place_to_write.innerHTML += thing;
+        } else {
+            place_to_write.innerHTML += thing;
+        }
+    } else if (thing=="C") { //очистка
+        place_to_write.innerHTML = empty_space;
+    } else if (thing=="CE") {
+        place_to_write.innerHTML = clear_last(place_to_write.innerHTML);
+    } else if (thing=="x^y") {
+        place_to_write.innerHTML += "^";
+    } else if ("sin cos tan cot tg ctg lg ln √".includes(thing)) {
+        place_to_write.innerHTML += thing+"(";
+    } else if (thing=="=") {
+        let some_str = get_rid_of_letters(place_to_write.innerHTML);
+        place_to_write.innerHTML = calculate(some_str);
+    }
+    /* нужные функции */
+    function calculate(str) {//функция превращения строки с выражением в число
+        return eval(str) //пока это просто эвалуэйт -_- ---- но тоже вариант =) работает - не трожь
+    }
+    function clear_last(str) { //очистка строки с конца до оператора
+        let cleared = str;
+        cleared = cleared.split('');
+        let reg_operators = /[*]|[+]|[-]|[()]/;
+        if (!reg_operators.test(cleared)) { //по пути нименьшего сопротивления - исправляем баг с неочисткой одного числа
+            return "";//если нет знаков
+        }
+        for (let i = cleared.length-1; i > 0; i--) {
+            if (reg_operators.test(cleared[i])) {
+                if (reg_operators.test(cleared[cleared.length-1])) {cleared.pop();}
+                break;
+            } else {
+                cleared.pop();
+            }
+        }
+        return cleared.join("");
+    }
+}
+</script>
+
+<style>
+    :root {
+    --button-height: 58px;
+    --logo-height: 15%;
+}
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: rgb(61, 61, 61);
+}
+@media (orientation:portrait) {
+    body {
+        overflow: hidden;
+        overflow-y: hidden;
+        overflow-x: hidden;
+    }
+    :root {
+        --button-height: 24px;
+        --logo-height: 15%;
+    }
+    #menu {
+        flex-wrap: wrap;
+    }
+    footer {
+        margin-bottom: 290%;
+    }
+}
+
+header {
+    display: flex;
+    background-color: rgb(75, 75, 75);
+    align-items: stretch;
+    box-shadow: 0 0 36px black;
+}
+#menu {
+    display: flex;
+    list-style: none;
+    margin: 0;
+}
+#menu a {
+    display: inline-block;
+    padding: calc(var(--logo-height) / 3.7) 2%;
+    white-space: nowrap;
+    border-right: 1px solid rgb(177, 177, 177);
+    color:rgb(224, 224, 224);
+    transition: 0.21s;
+}
+#menu a:hover {
+    transition: 0.34s;
+    color: white;
+    font-size: large;
+    text-shadow: white 0 0 2px;;
+    background-color: grey;
+}
+.logo-cont {
+    padding: 0;
+    margin-left: 0;
+}
+.logo-cont img {
+    height: 32px;
+    width: 96px;
+}
+
+main {
+    flex-grow: 1;
+}
+#calculator {
+    margin: 5% auto;
+    padding: 1% 0;
+    width: calc(var(--button-height)*6.5%);
+    text-align: center;
+    background-color: gray;
+    border-radius: 5%;
+    box-shadow: 0 0 50px black;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-content: center; 
+    justify-content: center; 
+    overflow: auto;
+}
+#calc_buttons div button {
+    width: var(--button-height);
+    height: var(--button-height);
+    margin: 1px;
+    border: 0;
+    border-radius: 14%;
+    font-size: large;
+
+    -webkit-filter: brightness(90%);
+    -moz-filter: brightness(90%);
+    -ms-filter: brightness(90%);
+    -o-filter: brightness(90%);
+    filter: brightness(95%);
+}
+#calc_buttons div button:hover {
+    transition: 0.1s;
+    cursor: pointer;
+    -webkit-filter: brightness(100%);
+    -moz-filter: brightness(100%);
+    -ms-filter: brightness(100%);
+    -o-filter: brightness(100%);
+    filter: brightness(100%);
+}
+#display {
+    height: var(--button-height);
+    background-color: rgb(196, 196, 196);
+    border-radius: 14%;
+    margin-bottom: 2%;
+}
+#display p {
+    text-align: right;
+    font: arial;
+    margin-right: 10px;
+}
+
+.trigonometry {
+    background-color: rgb(71, 212, 107);
+}
+
+.operators {
+    background-color: orange;
+    color: rgb(78, 78, 78);
+}
+
+.digits {
+    background-color: rgb(255, 230, 0);
+    color: black;
+}
+
+.logs {
+    background-color: blueviolet;
+}
+
+.clearer {
+    background-color: brown;
+}
+
+.middle-school {
+    background-color: rgb(41, 106, 248);
+}
+
+.brackets {
+    background-color: rgb(63, 122, 248);
+}
+
+.brackets,.clearer,.logs,.middle-school {
+    color: rgb(204, 203, 203);
+}
+
+footer {
+    background-color: rgb(75, 75, 75);
+    text-align: center;
+    flex-shrink: 0;
+    height: 90px;
+    box-shadow: 0 0 36px black;
+}
+
+#copyright {
+    margin-top: 1%;
+}
+
+#links {
+    list-style: none;
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    height: 2%;
+    margin: 2%;
+}
+
+#links a {
+    transition: 0.35s;
+    color: rgb(224, 224, 224);
+    font-size: medium;
+}
+
+#links a:hover {
+    transition: 0.2s;
+    text-shadow: white 0 0 4px;
+    color: rgb(255, 255, 255);
+    font-size: large;
+}
+</style>
+<style>
+    :root {
+        --button-height: 58px;
+    }
+
+    /* Обёртка калькулятора */
+    #calculator {
+        overflow: hidden;
+        margin: 5% auto;
+        padding: 15px;
+        max-width: 420px; /* Фиксируем ширину, вместо ломаного calc */
+        width: 100%;
+        text-align: center;
+        background-color: gray;
+        border-radius: 14%;
+        box-shadow: 0 0 50px black;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    /* :global отключает изоляцию Astro для динамических элементов */
+    :global(#calc_buttons > div) {
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+        margin-bottom: 2px;
+    }
+
+    :global(#calc_buttons div button) {
+        width: var(--button-height);
+        height: var(--button-height);
+        border: 0;
+        border-radius: 14%;
+        font-size: 1.1rem;
+        cursor: pointer;
+        filter: brightness(95%);
+        transition: filter 0.1s, transform 0.1s;
+    }
+
+    :global(#calc_buttons div button:hover) {
+        filter: brightness(110%);
+        transform: scale(1.05);
+    }
+
+    :global(#calc_buttons div button:active) {
+        transform: scale(0.95);
+    }
+
+    :global(#display) {
+        width: 100%;
+        height: var(--button-height);
+        background-color: rgb(196, 196, 196);
+        border-radius: 14%;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 15px;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    :global(#display p) {
+        margin: 0;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.5rem;
+        color: black;
+        white-space: nowrap;
+    }
+
+    :global(.trigonometry) { background-color: rgb(71, 212, 107); }
+    :global(.operators) { background-color: orange; color: rgb(78, 78, 78); }
+    :global(.digits) { background-color: rgb(255, 230, 0); color: black; }
+    :global(.logs) { background-color: blueviolet; color: rgb(204, 203, 203); }
+    :global(.clearer) { background-color: brown; color: rgb(204, 203, 203); }
+    :global(.middle-school) { background-color: rgb(41, 106, 248); color: rgb(204, 203, 203); }
+    :global(.brackets) { background-color: rgb(63, 122, 248); color: rgb(204, 203, 203); }
+</style>

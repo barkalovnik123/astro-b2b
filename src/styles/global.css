@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
-
-
 @tailwind utilities;
+
+@layer base {
+  html, body {
+    /* Запрещаем горизонтальный скролл на уровне документа */
+    @apply overflow-x-hidden max-w-full;
+    
+    /* Отключаем "резиновый" эффект (overscroll) по горизонтали на iOS/Android */
+    overscroll-behavior-x: none;
+  }
+
+  /* Защита от картинок или iframe, ломающих ширину */
+  img, video, iframe {
+    max-width: 100%;
+    height: auto;
+  }
+}

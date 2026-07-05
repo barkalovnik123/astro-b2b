@@ -15,9 +15,9 @@ const h2 = texts.filter(e => e.key == "whatwedo_h2")[0];
 const list = texts.filter(e => e.key == "whatwedo_list")[0][lang].split("\\");
 ---
 
-<section class="p-5 flex flex-col justify-center items-center h-auto">
-    <article><h2 class="p-5">{h2[lang]}</h2>
+<section class="pt-20 p-5 flex flex-col justify-center items-center">
+    <article><h2 class="text-3xl font-bold p-5">{h2[lang]}</h2>
     <ul class="list-disc list-inside pl-6">
-        {list.map(e => <li>{e}</li>)}
+        {list.map(e => <li class="">{e}</li>)}
     </ul></article>
 </section>
